@@ -53,9 +53,15 @@ export async function getCategories(): Promise<CategoryView[]> {
     orderBy: [{ position: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: true } } },
   });
-  return rows.map(({ _count, createdAt: _c, updatedAt: _u, ...c }) => ({
-    ...c,
-    productCount: _count.products,
+  return rows.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    intro: c.intro,
+    coverUrl: c.coverUrl,
+    kind: c.kind,
+    position: c.position,
+    productCount: c._count.products,
   }));
 }
 

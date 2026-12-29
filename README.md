@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Norts Shop
 
-## Getting Started
+Catalogue en ligne de Norts Shop (téléphones, dont iPhone « Wi-Fi only », et kits anti-coupure).
+Pas de paiement en ligne : le panier envoie la commande par WhatsApp.
 
-First, run the development server:
+- Next.js 16 (App Router, TypeScript), hébergé sur Vercel
+- PostgreSQL chez Neon, via Prisma 7
+- Photos sur Vercel Blob (store **public**)
+- Mode admin protégé par un mot de passe (variable `ADMIN_PASSWORD`)
+
+## Pages
+
+- `/` : les catégories, puis les produits « À la une »
+- `/categorie/<adresse>` : présentation de la catégorie et ses produits, avec filtres
+
+Le bouton « Mode admin » ouvre un panneau fixé en bas de l'écran : ajouter ou modifier un produit
+(toucher une carte), gérer les catégories (nom, texte, photo, type de fiche Téléphone ou Kit), réglages
+(numéro WhatsApp, nom de la boutique, texte de garantie).
+
+Prix de vente affiché = prix fournisseur + marge. Un prix de vente à 0 affiche « Prix à venir ».
+
+## Déployer sur Vercel
+
+1. Importer ce dépôt dans Vercel (Add New > Project).
+2. Dans le projet Vercel, onglet **Storage** :
+   - **Neon** (Postgres) : créer une base et la relier au projet. Vercel ajoute `DATABASE_URL` et `DATABASE_URL_UNPOOLED`.
+   - **Blob** : créer un store en accès **Public** et le relier au projet. Vercel ajoute `BLOB_READ_WRITE_TOKEN`.
+3. **Settings > Environment Variables** : ajouter
+   - `ADMIN_PASSWORD` : le mot de passe du mode admin
+   - `SESSION_SECRET` : une longue chaîne aléatoire (32 caractères ou plus)
+4. Redéployer (Deployments > ⋯ > Redeploy).
+
+Le build lance tout seul `prisma migrate deploy` (création des tables) puis le seed, qui ne remplit la
+base que si elle est vide : les modifications faites dans l'admin ne sont jamais écrasées.
+
+## En local
 
 ```bash
+cp .env.example .env   # puis remplir les valeurs
+npm install
+npx prisma migrate dev
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+L'envoi de photos demande un `BLOB_READ_WRITE_TOKEN` valide.
