@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug, getProducts } from "@/lib/catalog";
-import { isAdmin } from "@/lib/session";
 import { ProductGrid } from "@/components/product-grid";
+
+export const dynamic = "force-dynamic";
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const category = await getCategoryBySlug(decodeURIComponent(slug));
   if (!category) notFound();
-  const admin = await isAdmin();
-  const products = await getProducts({ categoryId: category.id }, admin);
+  const products = await getProducts({ categoryId: category.id });
   const available = products.filter((p) => p.inStock).length;
 
   return (

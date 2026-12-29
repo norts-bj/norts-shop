@@ -1,25 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { CartIndexItem, CategoryView, ProductView, Settings } from "@/lib/types";
+import type { CartIndexItem, CategoryView, Settings } from "@/lib/types";
 
-// État partagé côté navigateur : panier, mode admin, produit sélectionné, messages courts.
-
-type Tab = "add" | "edit" | "cats" | "settings";
+// État partagé côté navigateur : panier et messages courts.
 
 type ShopState = {
-  admin: boolean;
   settings: Settings;
   categories: CategoryView[];
-  brands: string[];
   cartIndex: Map<string, CartIndexItem>;
   cart: Record<string, number>;
   addToCart: (id: string) => void;
   changeQty: (id: string, delta: number) => void;
-  selected: ProductView | null;
-  select: (p: ProductView | null) => void;
-  tab: Tab;
-  setTab: (t: Tab) => void;
   toast: (msg: string) => void;
 };
 
@@ -33,24 +25,18 @@ export function useShop() {
 }
 
 export function ShopProvider({
-  admin,
   settings,
   categories,
-  brands,
   cartIndex,
   children,
 }: {
-  admin: boolean;
   settings: Settings;
   categories: CategoryView[];
-  brands: string[];
   cartIndex: CartIndexItem[];
   children: React.ReactNode;
 }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [loaded, setLoaded] = useState(false);
-  const [selected, setSelected] = useState<ProductView | null>(null);
-  const [tab, setTab] = useState<Tab>("add");
   const [msg, setMsg] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -86,10 +72,8 @@ export function ShopProvider({
   }, []);
 
   const value: ShopState = {
-    admin,
     settings,
     categories,
-    brands,
     cartIndex: index,
     cart,
     addToCart: (id) => {
@@ -97,19 +81,12 @@ export function ShopProvider({
       toast("Ajouté au panier");
     },
     changeQty,
-    selected,
-    select: (p) => {
-      setSelected(p);
-      setTab(p ? "edit" : "add");
-    },
-    tab,
-    setTab,
     toast,
   };
 
   return (
     <ShopContext.Provider value={value}>
-      <div className={admin ? "app admin" : "app"}>{children}</div>
+      <div className="app">{children}</div>
       <div id="toast" role="status" className={msg ? "show" : ""}>
         {msg}
       </div>

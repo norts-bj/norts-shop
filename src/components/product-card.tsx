@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { deleteProduct } from "@/app/actions";
+import { useRef, useState } from "react";
 import { formatPrice, productLabel } from "@/lib/format";
 import type { ProductView } from "@/lib/types";
 import { KitArt, PhoneArt } from "./illustrations";
@@ -27,10 +25,10 @@ function Gallery({ p }: { p: ProductView }) {
       </div>
       {p.photos.length > 1 && (
         <>
-          <button className="nav p" type="button" aria-label="Photo précédente" onClick={(e) => (e.stopPropagation(), go(-1))}>
+          <button className="nav p" type="button" aria-label="Photo précédente" onClick={() => go(-1)}>
             ‹
           </button>
-          <button className="nav n" type="button" aria-label="Photo suivante" onClick={(e) => (e.stopPropagation(), go(1))}>
+          <button className="nav n" type="button" aria-label="Photo suivante" onClick={() => go(1)}>
             ›
           </button>
           <span className="count">
@@ -43,42 +41,11 @@ function Gallery({ p }: { p: ProductView }) {
 }
 
 export function ProductCard({ p }: { p: ProductView }) {
-  const { admin, selected, select, addToCart, toast } = useShop();
-  const router = useRouter();
-  const [confirm, setConfirm] = useState(false);
-  const [pending, start] = useTransition();
+  const { addToCart } = useShop();
   const buyable = p.inStock && p.price > 0;
-  const isSel = selected?.id === p.id;
 
-  function onDelete(e: React.MouseEvent) {
-    e.stopPropagation();
-    if (!confirm) {
-      setConfirm(true);
-      toast("Touchez encore pour supprimer");
-      setTimeout(() => setConfirm(false), 2500);
-      return;
-    }
-    start(async () => {
-      const r = await deleteProduct(p.id);
-      toast(r.message);
-      if (r.ok && isSel) select(null);
-      router.refresh();
-    });
-  }
-
-  const classes = ["card", p.inStock ? "" : "out", isSel ? "sel" : "", pending ? "busy" : ""].join(" ");
   return (
-    <article className={classes} onClick={admin ? () => select(p) : undefined}>
-      {admin && (
-        <button
-          className="del"
-          type="button"
-          onClick={onDelete}
-          aria-label={confirm ? "Toucher encore pour supprimer" : `Supprimer ${productLabel(p)}`}
-        >
-          {confirm ? "?" : "×"}
-        </button>
-      )}
+    <article className={p.inStock ? "card" : "card out"}>
       <div className="pic">
         <Gallery p={p} />
       </div>
@@ -112,21 +79,7 @@ export function ProductCard({ p }: { p: ProductView }) {
       )}
       {p.note && <div className="warn">{p.note}</div>}
       <div className="price">{p.price > 0 ? formatPrice(p.price) : "Prix à venir"}</div>
-      {admin && p.costPrice !== undefined && (
-        <div className="meta">
-          Fournisseur {formatPrice(p.costPrice)} + marge {formatPrice(p.margin ?? 0)}
-          {p.featured && <span className="tag">À la une</span>}
-        </div>
-      )}
-      <button
-        className="add"
-        type="button"
-        disabled={!buyable}
-        onClick={(e) => {
-          e.stopPropagation();
-          addToCart(p.id);
-        }}
-      >
+      <button className="add" type="button" disabled={!buyable} onClick={() => addToCart(p.id)}>
         {!p.inStock ? "Indisponible" : p.price > 0 ? "Ajouter" : "Bientôt"}
       </button>
     </article>

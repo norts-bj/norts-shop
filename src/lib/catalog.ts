@@ -1,118 +1,101 @@
 import "server-only";
-import { connection } from "next/server";
-import { db } from "./db";
-import { productLabel } from "./format";
+import { getPayload } from "payload";
+import config from "@payload-config";
+import { productLabel, type Kind } from "./format";
 import type { CartIndexItem, CategoryView, ProductView, Settings } from "./types";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Category, Media, Product } from "@/payload-types";
 
-// Lectures de la base. connection() : on lit à chaque requête, jamais pendant le build,
-// pour que les changements de l'admin soient visibles tout de suite.
+// Lectures du catalogue via l'API locale de Payload (sans passer par le réseau).
+// Le prix fournisseur et la marge restent ici : le navigateur ne reçoit que le prix de vente.
 
-const productInclude = {
-  photos: { orderBy: { position: "asc" } },
-  category: { select: { kind: true } },
-} satisfies Prisma.ProductInclude;
+const payload = () => getPayload({ config });
 
-type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
+function mediaUrl(m: number | Media | null | undefined, size?: "card") {
+  if (!m || typeof m === "number") return null;
+  return (size && m.sizes?.[size]?.url) || m.url || null;
+}
 
-function toView(p: ProductRow, admin: boolean): ProductView {
+function kindOf(c: number | Category | null | undefined): Kind {
+  return c && typeof c === "object" && c.kind === "KIT" ? "KIT" : "PHONE";
+}
+
+function toView(p: Product): ProductView {
+  const kind = kindOf(p.category);
   return {
-    id: p.id,
-    categoryId: p.categoryId,
-    kind: p.category.kind,
-    brand: p.brand,
+    id: String(p.id),
+    categoryId: String(typeof p.category === "object" ? p.category.id : p.category),
+    kind,
+    brand: kind === "PHONE" ? p.brand || null : null,
     model: p.model,
-    storage: p.storage,
-    wifiOnly: p.wifiOnly,
-    contents: p.contents,
-    autonomy: p.autonomy,
-    isSample: p.isSample,
-    featured: p.featured,
-    price: p.costPrice + p.margin,
-    inStock: p.inStock,
-    note: p.note,
-    photos: p.photos.map((ph) => ph.url),
-    ...(admin ? { costPrice: p.costPrice, margin: p.margin } : {}),
+    storage: kind === "PHONE" ? p.storage || null : null,
+    wifiOnly: kind === "PHONE" && !!p.wifiOnly,
+    contents: kind === "KIT" ? (p.contents || "").split("\n").map((s) => s.trim()).filter(Boolean) : [],
+    autonomy: kind === "KIT" ? p.autonomy || null : null,
+    isSample: !!p.isSample,
+    featured: !!p.featured,
+    price: (p.costPrice || 0) + (p.margin || 0),
+    inStock: p.inStock !== false,
+    note: p.note || null,
+    photos: (p.photos || []).map((m) => mediaUrl(m, "card")).filter((u): u is string => !!u),
   };
 }
 
 export async function getSettings(): Promise<Settings> {
-  await connection();
-  const rows = await db.setting.findMany();
-  const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const s = await (await payload()).findGlobal({ slug: "settings" });
   return {
-    shopName: map.shopName || "Norts Shop",
-    warrantyText: map.warrantyText || "Garantie 7 jours",
-    whatsappNumber: map.whatsappNumber || "",
+    shopName: s.shopName || "Norts Shop",
+    warrantyText: s.warrantyText || "",
+    whatsappNumber: (s.whatsappNumber || "").replace(/\D/g, ""),
   };
 }
 
 export async function getCategories(): Promise<CategoryView[]> {
-  await connection();
-  const rows = await db.category.findMany({
-    orderBy: [{ position: "asc" }, { name: "asc" }],
-    include: { _count: { select: { products: true } } },
-  });
-  return rows.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    name: c.name,
-    intro: c.intro,
-    coverUrl: c.coverUrl,
-    kind: c.kind,
-    position: c.position,
-    productCount: c._count.products,
-  }));
+  const p = await payload();
+  const { docs } = await p.find({ collection: "categories", sort: "position", limit: 100, depth: 1 });
+  return Promise.all(
+    docs.map(async (c) => ({
+      id: String(c.id),
+      slug: c.slug || String(c.id),
+      name: c.name,
+      intro: c.intro || null,
+      coverUrl: mediaUrl(c.cover),
+      kind: kindOf(c),
+      position: c.position || 0,
+      productCount: (await p.count({ collection: "products", where: { category: { equals: c.id } } })).totalDocs,
+    })),
+  );
 }
 
 export async function getCategoryBySlug(slug: string) {
-  await connection();
-  return db.category.findUnique({ where: { slug } });
+  const { docs } = await (await payload()).find({
+    collection: "categories",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 1,
+  });
+  const c = docs[0];
+  if (!c) return null;
+  return { id: c.id, name: c.name, intro: c.intro || null, coverUrl: mediaUrl(c.cover) };
 }
 
-export async function getProducts(
-  where: { categoryId?: string; featured?: boolean },
-  admin: boolean,
-): Promise<ProductView[]> {
-  await connection();
-  const rows = await db.product.findMany({
-    where,
-    include: productInclude,
-    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+export async function getProducts(where: { categoryId?: number; featured?: boolean }): Promise<ProductView[]> {
+  const { docs } = await (await payload()).find({
+    collection: "products",
+    where: {
+      ...(where.categoryId !== undefined ? { category: { equals: where.categoryId } } : {}),
+      ...(where.featured ? { featured: { equals: true } } : {}),
+    },
+    sort: ["position", "createdAt"],
+    limit: 500,
+    depth: 1,
   });
-  return rows.map((p) => toView(p, admin));
+  return docs.map(toView);
 }
 
 export async function getCartIndex(): Promise<CartIndexItem[]> {
-  await connection();
-  const rows = await db.product.findMany({
-    select: {
-      id: true,
-      model: true,
-      storage: true,
-      wifiOnly: true,
-      inStock: true,
-      costPrice: true,
-      margin: true,
-      category: { select: { kind: true } },
-    },
+  const { docs } = await (await payload()).find({ collection: "products", limit: 1000, depth: 1 });
+  return docs.map((p) => {
+    const v = toView(p);
+    return { id: v.id, label: productLabel(v), price: v.price, inStock: v.inStock, wifiOnly: v.wifiOnly };
   });
-  return rows.map((p) => ({
-    id: p.id,
-    label: productLabel({ model: p.model, storage: p.storage, kind: p.category.kind }),
-    price: p.costPrice + p.margin,
-    inStock: p.inStock,
-    wifiOnly: p.wifiOnly,
-  }));
-}
-
-export async function getBrands(): Promise<string[]> {
-  await connection();
-  const rows = await db.product.findMany({
-    where: { brand: { not: null } },
-    distinct: ["brand"],
-    select: { brand: true },
-    orderBy: { brand: "asc" },
-  });
-  return rows.map((r) => r.brand!).filter(Boolean);
 }

@@ -6,7 +6,7 @@ import { useShop } from "./shop-provider";
 
 // Panier : colonne à gauche sur ordinateur, volet + barre fixe en bas sur téléphone.
 export function Cart() {
-  const { cart, cartIndex, changeQty, settings, admin } = useShop();
+  const { cart, cartIndex, changeQty, settings } = useShop();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
@@ -88,22 +88,14 @@ export function Cart() {
         </p>
       </aside>
 
-      {!admin && (
-        <button id="cartBar" type="button" aria-controls="cart" onClick={() => setOpen(true)}>
-          Voir le panier <span>{count + (count > 1 ? " articles" : " article")}</span>
-          <em>{formatPrice(total)}</em>
-        </button>
-      )}
+      <button id="cartBar" type="button" aria-controls="cart" onClick={() => setOpen(true)}>
+        Voir le panier <span>{count + (count > 1 ? " articles" : " article")}</span>
+        <em>{formatPrice(total)}</em>
+      </button>
 
       <dialog ref={dialog}>
         <div className="dlg">
           <h2>Votre message WhatsApp</h2>
-          {admin && !settings.whatsappNumber && (
-            <div className="alert">
-              Le numéro WhatsApp de la boutique n&apos;est pas encore réglé (Mode admin, onglet Réglages). En
-              attendant, WhatsApp laisse choisir le contact.
-            </div>
-          )}
           <pre>{message}</pre>
           <div className="row">
             <a className="wa" href={waLink} target="_blank" rel="noopener noreferrer">

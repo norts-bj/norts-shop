@@ -17,9 +17,6 @@ export type ProductView = {
   inStock: boolean;
   note: string | null;
   photos: string[];
-  // Envoyés seulement en mode admin.
-  costPrice?: number;
-  margin?: number;
 };
 
 export type CategoryView = {

@@ -11,7 +11,7 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "src/generated/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "src/migrations/**", "src/payload-types.ts", "src/app/(payload)/**"]),
 ]);
 
 export default eslintConfig;

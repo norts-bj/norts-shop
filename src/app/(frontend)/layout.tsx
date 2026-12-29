@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import { Suspense } from "react";
-import { getBrands, getCartIndex, getCategories, getSettings } from "@/lib/catalog";
-import { isAdmin } from "@/lib/session";
+import { getCartIndex, getCategories, getSettings } from "@/lib/catalog";
 import { ShopProvider } from "@/components/shop-provider";
 import { Header } from "@/components/header";
 import { Cart } from "@/components/cart";
-import { AdminPanel } from "@/components/admin-panel";
 import "./globals.css";
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", weight: ["400", "500", "600"] });
@@ -17,18 +15,15 @@ export const metadata: Metadata = {
   description: "iPhone Wi-Fi only, Google Pixel et kits anti-coupure au Bénin. Commande par WhatsApp.",
 };
 
+// Lecture de la base à chaque visite : les changements faits dans l'admin sont visibles tout de suite.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = { themeColor: "#0b4f5c" };
 
 async function Shop({ children }: { children: React.ReactNode }) {
-  const [admin, settings, categories, brands, cartIndex] = await Promise.all([
-    isAdmin(),
-    getSettings(),
-    getCategories(),
-    getBrands(),
-    getCartIndex(),
-  ]);
+  const [settings, categories, cartIndex] = await Promise.all([getSettings(), getCategories(), getCartIndex()]);
   return (
-    <ShopProvider admin={admin} settings={settings} categories={categories} brands={brands} cartIndex={cartIndex}>
+    <ShopProvider settings={settings} categories={categories} cartIndex={cartIndex}>
       <Header />
       <main className="wrap">
         <Cart />
@@ -60,8 +55,11 @@ async function Shop({ children }: { children: React.ReactNode }) {
           </li>
         </ul>
       </section>
-      <footer />
-      {admin && <AdminPanel />}
+      <footer>
+        {/* Lien classique : l'admin Payload a sa propre mise en page. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/admin">Administration</a>
+      </footer>
     </ShopProvider>
   );
 }

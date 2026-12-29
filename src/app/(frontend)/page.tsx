@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { getCategories, getProducts } from "@/lib/catalog";
-import { isAdmin } from "@/lib/session";
 import { ProductGrid } from "@/components/product-grid";
 import { KitArt, PhoneArt } from "@/components/illustrations";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
-  const admin = await isAdmin();
-  const [categories, featured] = await Promise.all([getCategories(), getProducts({ featured: true }, admin)]);
+  const [categories, featured] = await Promise.all([getCategories(), getProducts({ featured: true })]);
 
   return (
     <>
