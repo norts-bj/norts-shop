@@ -3,7 +3,8 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 
-// Prix fournisseur (marge 0 : le propriétaire fixera ses prix de vente).
+// Prix fournisseur. Marge de départ : 20 000 F par téléphone (demandée par le propriétaire, modifiable dans l'admin).
+const PHONE_MARGIN = 20000;
 const iphones: [string, string, number, boolean][] = [
   ["iPhone 12", "128 Go", 60000, false],
   ["iPhone 13", "128 Go", 65000, false],
@@ -113,13 +114,13 @@ let position = 0;
 for (const [model, storage, costPrice, inStock] of iphones) {
   await payload.create({
     collection: "products",
-    data: { category: phones.id, brand: "Apple", model, storage: storage as never, wifiOnly: true, costPrice, margin: 0, inStock, featured: featured(model, inStock), position: position++ },
+    data: { category: phones.id, brand: "Apple", model, storage: storage as never, wifiOnly: true, costPrice, margin: PHONE_MARGIN, inStock, featured: featured(model, inStock), position: position++ },
   });
 }
 for (const [model, storage, costPrice] of pixels) {
   await payload.create({
     collection: "products",
-    data: { category: phones.id, brand: "Google", model, storage: storage as never, wifiOnly: false, costPrice, margin: 0, inStock: true, featured: featured(model, true), position: position++ },
+    data: { category: phones.id, brand: "Google", model, storage: storage as never, wifiOnly: false, costPrice, margin: PHONE_MARGIN, inStock: true, featured: featured(model, true), position: position++ },
   });
 }
 position = 0;
