@@ -40,12 +40,16 @@ function toView(p: Product): ProductView {
   };
 }
 
+// Numéro WhatsApp de la boutique (Bénin, format à 10 chiffres avec 01), utilisé tant que
+// le réglage de l'admin est vide. Un numéro saisi dans l'admin passe toujours devant.
+const DEFAULT_WHATSAPP = "2290166325353";
+
 export async function getSettings(): Promise<Settings> {
   const s = await (await payload()).findGlobal({ slug: "settings" });
   return {
     shopName: s.shopName || "Norts Shop",
     warrantyText: s.warrantyText || "",
-    whatsappNumber: (s.whatsappNumber || "").replace(/\D/g, ""),
+    whatsappNumber: (s.whatsappNumber || "").replace(/\D/g, "") || DEFAULT_WHATSAPP,
   };
 }
 
