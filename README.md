@@ -31,10 +31,12 @@ Le prix fournisseur et la marge ne sont jamais envoyés aux visiteurs.
 
 1. Importer ce dépôt dans Vercel (Add New > Project).
 2. Onglet **Storage** du projet :
-   - **Neon** (Postgres) : créer une base et la relier. Vercel ajoute `DATABASE_URL` et `DATABASE_URL_UNPOOLED`.
+   - **Neon** (Postgres) : créer une base et la relier au projet, pour Production et Preview. Vercel ajoute
+     `DATABASE_URL` et `DATABASE_URL_UNPOOLED` (un préfixe éventuel, ex. `STORAGE_DATABASE_URL`, est accepté).
    - **Blob** : créer un store en accès **Public** et le relier. Vercel ajoute `BLOB_READ_WRITE_TOKEN`.
 3. **Settings > Environment Variables** : ajouter `PAYLOAD_SECRET` (longue chaîne aléatoire, 32 caractères ou plus).
-4. Redéployer. Le build crée les tables (`payload migrate`) et remplit le catalogue de départ
+4. Redéployer (une variable ajoutée ne sert qu'aux déploiements suivants). Si une variable manque, le
+   build s'arrête avec un message qui dit laquelle. Le build crée les tables (`payload migrate`) et remplit le catalogue de départ
    (seulement si la base est vide).
 5. Ouvrir tout de suite `https://<ton-site>/admin` et créer le premier compte administrateur
    (tant qu'aucun compte n'existe, le premier visiteur de `/admin` peut le créer).

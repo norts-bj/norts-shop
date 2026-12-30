@@ -5,6 +5,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { fr } from "@payloadcms/translations/languages/fr";
 import sharp from "sharp";
+import { databaseUrl } from "./lib/db-url";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -27,8 +28,8 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: postgresAdapter({
-    // PAYLOAD_DB_URL sert pendant le build (connexion directe de Neon) ; sinon l'URL poolée.
-    pool: { connectionString: process.env.PAYLOAD_DB_URL || process.env.DATABASE_URL || "" },
+    // Pendant le build (migrations, seed) : connexion directe de Neon ; sinon l'URL poolée.
+    pool: { connectionString: databaseUrl(process.env.PAYLOAD_DIRECT_DB === "1") || "" },
     migrationDir: path.resolve(dirname, "migrations"),
     push: false,
   }),

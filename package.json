@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "PAYLOAD_DB_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} payload migrate && PAYLOAD_DB_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} payload run src/seed.ts && next build",
+    "build": "node scripts/check-env.mjs && PAYLOAD_DIRECT_DB=1 payload migrate && PAYLOAD_DIRECT_DB=1 payload run src/seed.ts && next build",
     "build:local": "next build",
     "start": "next start",
     "lint": "eslint",
