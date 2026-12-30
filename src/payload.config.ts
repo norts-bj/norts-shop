@@ -12,6 +12,7 @@ import { Media } from "./collections/Media";
 import { Categories } from "./collections/Categories";
 import { Products } from "./collections/Products";
 import { Settings } from "./collections/Settings";
+import { Orders } from "./collections/Orders";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,7 +24,7 @@ export default buildConfig({
     meta: { titleSuffix: " · Norts Shop admin" },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: "fr" },
-  collections: [Products, Categories, Media, Users],
+  collections: [Orders, Products, Categories, Media, Users],
   globals: [Settings],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },

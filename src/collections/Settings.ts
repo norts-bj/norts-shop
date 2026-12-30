@@ -15,5 +15,12 @@ export const Settings: GlobalConfig = {
       validate: (v: string | null | undefined) => !v || /^\d{6,15}$/.test(v) || "Chiffres seulement, 6 à 15",
     },
     { name: "warrantyText", label: "Texte de garantie", type: "text", defaultValue: "Garantie 7 jours" },
+    {
+      name: "freeDeliveryCities",
+      label: "Villes où la livraison est gratuite",
+      type: "array",
+      admin: { description: "Vide : Cotonou, Calavi, Porto-Novo et Ouidah. Ailleurs, les frais sont à confirmer sur WhatsApp." },
+      fields: [{ name: "city", label: "Ville", type: "text", required: true }],
+    },
   ],
 };

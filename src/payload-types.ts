@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
     products: Product;
     categories: Category;
     media: Media;
@@ -78,6 +79,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -124,6 +126,33 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  orderNumber?: string | null;
+  status: 'new' | 'paid' | 'delivered' | 'cancelled';
+  items?:
+    | {
+        label: string;
+        quantity: number;
+        unitPrice: number;
+        product?: (number | null) | Product;
+        id?: string | null;
+      }[]
+    | null;
+  total: number;
+  deliveryCity?: string | null;
+  freeDelivery?: boolean | null;
+  customerName?: string | null;
+  customerPhone?: string | null;
+  notes?: string | null;
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -260,6 +289,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -316,6 +349,32 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  status?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        quantity?: T;
+        unitPrice?: T;
+        product?: T;
+        id?: T;
+      };
+  total?: T;
+  deliveryCity?: T;
+  freeDelivery?: T;
+  customerName?: T;
+  customerPhone?: T;
+  notes?: T;
+  ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -465,6 +524,15 @@ export interface Setting {
    */
   whatsappNumber?: string | null;
   warrantyText?: string | null;
+  /**
+   * Vide : Cotonou, Calavi, Porto-Novo et Ouidah. Ailleurs, les frais sont à confirmer sur WhatsApp.
+   */
+  freeDeliveryCities?:
+    | {
+        city: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -476,6 +544,12 @@ export interface SettingsSelect<T extends boolean = true> {
   shopName?: T;
   whatsappNumber?: T;
   warrantyText?: T;
+  freeDeliveryCities?:
+    | T
+    | {
+        city?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

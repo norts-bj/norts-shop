@@ -181,3 +181,8 @@ a{color:inherit}
 .logo .mark{height:30px;width:auto;display:block}
 .logo .shop{font:700 15px var(--font-body),sans-serif;letter-spacing:.3em;color:var(--logo-gold);padding-top:4px}
 .logo small{flex-basis:100%;margin-top:2px}
+
+/* panier : ville de livraison */
+.delivery{display:grid;gap:8px}
+.delivery small{color:var(--mute);font-size:12px;font-weight:400}
+.free{font-size:12px;font-weight:600;color:var(--wa)}

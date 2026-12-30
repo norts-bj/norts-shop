@@ -43,4 +43,5 @@ export type Settings = {
   shopName: string;
   warrantyText: string;
   whatsappNumber: string;
+  freeDeliveryCities: string[];
 };

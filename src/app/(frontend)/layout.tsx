@@ -3,6 +3,7 @@ import { Inter, Inter_Tight } from "next/font/google";
 import { Suspense } from "react";
 import { getCartIndex, getCategories, getSettings } from "@/lib/catalog";
 import { ShopProvider } from "@/components/shop-provider";
+import { joinCities } from "@/lib/format";
 import { Header } from "@/components/header";
 import { Cart } from "@/components/cart";
 import "./globals.css";
@@ -48,6 +49,13 @@ async function Shop({ children }: { children: React.ReactNode }) {
           </li>
           <li>
             <span>3</span>
+            <div>
+              <b>Livraison gratuite*</b>
+              *À {joinCities(settings.freeDeliveryCities)}. Ailleurs, les frais sont confirmés sur WhatsApp.
+            </div>
+          </li>
+          <li>
+            <span>4</span>
             <div>
               <b>{settings.warrantyText || "Garantie"}</b>
               <em>Commande et livraison confirmées ensemble sur WhatsApp.</em>

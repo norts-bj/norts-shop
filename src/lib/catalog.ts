@@ -43,6 +43,8 @@ function toView(p: Product): ProductView {
 // Numéro WhatsApp de la boutique (Bénin, format à 10 chiffres avec 01), utilisé tant que
 // le réglage de l'admin est vide. Un numéro saisi dans l'admin passe toujours devant.
 const DEFAULT_WHATSAPP = "2290166325353";
+// Villes où la livraison est gratuite, tant que la liste de l'admin est vide.
+const DEFAULT_FREE_CITIES = ["Cotonou", "Calavi", "Porto-Novo", "Ouidah"];
 
 export async function getSettings(): Promise<Settings> {
   const s = await (await payload()).findGlobal({ slug: "settings" });
@@ -50,6 +52,10 @@ export async function getSettings(): Promise<Settings> {
     shopName: s.shopName || "Norts Shop",
     warrantyText: s.warrantyText || "",
     whatsappNumber: (s.whatsappNumber || "").replace(/\D/g, "") || DEFAULT_WHATSAPP,
+    freeDeliveryCities: (() => {
+      const list = (s.freeDeliveryCities || []).map((c) => c.city.trim()).filter(Boolean);
+      return list.length ? list : DEFAULT_FREE_CITIES;
+    })(),
   };
 }
 

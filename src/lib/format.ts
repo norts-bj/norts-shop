@@ -21,3 +21,10 @@ export function slugify(s: string) {
 }
 
 export const MAX_PHOTOS = 6;
+
+// "Cotonou, Calavi, Porto-Novo et Ouidah"
+export function joinCities(cities: string[]) {
+  return cities.length > 1 ? `${cities.slice(0, -1).join(", ")} et ${cities[cities.length - 1]}` : cities[0] || "";
+}
+
+export const OTHER_CITY = "__autre";

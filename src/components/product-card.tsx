@@ -79,6 +79,7 @@ export function ProductCard({ p }: { p: ProductView }) {
       )}
       {p.note && <div className="warn">{p.note}</div>}
       <div className="price">{p.price > 0 ? formatPrice(p.price) : "Prix à venir"}</div>
+      {p.price > 0 && <div className="free">Livraison gratuite*</div>}
       <button className="add" type="button" disabled={!buyable} onClick={() => addToCart(p.id)}>
         {!p.inStock ? "Indisponible" : p.price > 0 ? "Ajouter" : "Bientôt"}
       </button>
