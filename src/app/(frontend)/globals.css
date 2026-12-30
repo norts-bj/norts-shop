@@ -4,7 +4,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fffaf4,#0e1a1d);--panel:light-dark(#dff0ee,#16292d);--card:light-dark(#ffffff,#132327);
 --ink:light-dark(#10211f,#eef6f5);--mute:light-dark(#4b5d5c,#a5bdbb);--line:light-dark(#c6dedb,#2a4548);
---top:#0b4f5c;--acc:#ff7a1a;--on:#241303;--red:#d7261e;--wa:#128c4a;--soft:light-dark(#fff0e0,#1a2f33);--price:light-dark(#0b4f5c,#7fd3c7)}
+--top:#0b4f5c;--logo-cream:#f3ecdd;--logo-leaf:#4E9A63;--logo-gold:#c9a227;--acc:#ff7a1a;--on:#241303;--red:#d7261e;--wa:#128c4a;--soft:light-dark(#fff0e0,#1a2f33);--price:light-dark(#0b4f5c,#7fd3c7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -175,3 +175,9 @@ a{color:inherit}
 .subtabs{grid-column:1/-1}
 .danger{color:var(--red);border-color:var(--red)}
 .busy{opacity:.6;pointer-events:none}
+
+/* logo Norts + SHOP dans l'en-tête, comme sur les affiches */
+.logo{flex-wrap:wrap;gap:4px 10px;align-items:center}
+.logo .mark{height:30px;width:auto;display:block}
+.logo .shop{font:700 15px var(--font-body),sans-serif;letter-spacing:.3em;color:var(--logo-gold);padding-top:4px}
+.logo small{flex-basis:100%;margin-top:2px}

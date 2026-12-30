@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useShop } from "./shop-provider";
+import { NortsLogo } from "./norts-logo";
 
 export function Header() {
   const { settings, categories } = useShop();
@@ -11,12 +12,10 @@ export function Header() {
   return (
     <header>
       <div className="bar">
-        <Link href="/" className="logo">
-          <span>N</span>
-          <div>
-            {settings.shopName}
-            <small>Téléphones et kits anti-coupure</small>
-          </div>
+        <Link href="/" className="logo" aria-label={settings.shopName}>
+          <NortsLogo className="mark" />
+          <b className="shop">SHOP</b>
+          <small>Téléphones et kits anti-coupure</small>
         </Link>
       </div>
       <nav className="navlinks" aria-label="Catégories">
